@@ -5,9 +5,9 @@ This file defines how AI agents and human maintainers should work in `policydiff
 ## Project Context
 
 - Project: `policydiff`
-- Repository: ``
-- Primary maintainer: ``
-- Default branch: ``
+- Repository: `https://github.com/rogerchappel/policydiff`
+- Primary maintainer: `Roger Chappel (@rogerchappel)`
+- Default branch: `main`
 - Package manager: ``
 - Primary verification command: `bash scripts/validate.sh`
 
