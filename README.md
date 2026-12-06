@@ -2,6 +2,12 @@
 
 `policydiff` turns noisy JSON/YAML policy and config changes into a reviewer-ready risk summary: what permission widened, what guardrail vanished, and where to look first. It is local-first, fast, and designed for pull request reviews and agent safety gates.
 
+## Runtime support
+
+The supported Node.js majors are 20, 22, and 24. These are the versions
+tested by CI and declared by the package's `engines.node` field; other Node.js
+versions are outside the supported range.
+
 ## Install
 
 The npm package name is reserved for this project but is not currently
