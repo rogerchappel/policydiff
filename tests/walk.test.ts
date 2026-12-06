@@ -52,6 +52,31 @@ test('pairInputs ignores symlinked files and directories without traversing outs
   }]);
 });
 
+test('pairInputs discovers supported files below real nested directories while ignoring symlinked directories', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'policydiff-walk-'));
+  const before = join(directory, 'before');
+  const after = join(directory, 'after');
+  const external = join(directory, 'external');
+  await Promise.all([mkdir(before), mkdir(after), mkdir(external)]);
+  await Promise.all([
+    mkdir(join(before, 'nested')),
+    mkdir(join(after, 'nested')),
+    writeFile(join(external, 'outside.json'), '{"outside":true}\\n'),
+  ]);
+  await Promise.all([
+    writeFile(join(before, 'nested', 'policy.yaml'), 'permissions: {}\\n'),
+    writeFile(join(after, 'nested', 'policy.yaml'), 'permissions: {}\\n'),
+    symlink(external, join(before, 'nested', 'external-link')),
+    symlink(external, join(after, 'nested', 'external-link')),
+  ]);
+
+  assert.deepEqual(await pairInputs(before, after), [{
+    relativePath: join('nested', 'policy.yaml'),
+    beforePath: join(before, 'nested', 'policy.yaml'),
+    afterPath: join(after, 'nested', 'policy.yaml'),
+  }]);
+});
+
 test('pairInputs rejects a symlinked directory input root', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'policydiff-walk-'));
   const before = join(directory, 'before');
