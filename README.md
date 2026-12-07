@@ -30,10 +30,11 @@ Tagged builds are distributed as `.tgz` artifacts on
 defined by the release workflow. After downloading an artifact, install it
 with `npm install --global ./rogerchappel-policydiff-<version>.tgz`.
 
-For local development without linking the command globally:
+For local development without linking the command globally, use the lockfile-pinned
+install as well:
 
 ```bash
-npm install
+npm ci
 npm run build
 node dist/src/cli.js --help
 ```
