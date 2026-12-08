@@ -11,10 +11,16 @@ versions are outside the supported range.
 ## Install
 
 The npm package name is reserved for this project but is not currently
-published, so `npm install @rogerchappel/policydiff` is not a supported install
-path. To install from source, you need Git, Node.js 20, 22, or 24 (the Node.js major versions tested in CI), npm, and network
-access to GitHub (to clone the repository) and the npm registry (to install the
-locked dependencies). From a clean checkout:
+published on npm, so `npm install @rogerchappel/policydiff` is not supported.
+The supported options are:
+
+- **From source:** clone this repository and build/link the CLI as shown below.
+- **From a release artifact:** download a `.tgz` from [GitHub Releases](https://github.com/rogerchappel/policydiff/releases). No release artifacts are currently published, so this option is available only when a release is listed there.
+
+To install from source, you need Git, Node.js 20, 22, or 24 (the Node.js major
+versions tested in CI), npm, and network access to GitHub (to clone the
+repository) and the npm registry (to install the locked dependencies). From a
+clean checkout:
 
 ```bash
 git clone https://github.com/rogerchappel/policydiff.git
