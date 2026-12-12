@@ -19,7 +19,7 @@
   },
   "release": {
     "mode": "reviewed",
-    "createGithubRelease": true,
+    "createGithubRelease": false,
     "publishNpm": false,
     "updateHomebrew": false
   }
