@@ -5,13 +5,9 @@ import test from 'node:test';
 const workflow = readFileSync(new URL('../.github/workflows/release.yml', import.meta.url), 'utf8');
 const preparer = readFileSync(new URL('./prepare-release-artifact.mjs', import.meta.url), 'utf8');
 
-test('release validates the tag before creating any release side effect', () => {
-  const prepare = workflow.indexOf('id: package');
-  const release = workflow.indexOf('gh release create');
-  assert.ok(prepare >= 0 && release > prepare);
+test('release workflow validates an artifact without creating a release', () => {
   assert.match(workflow, /node scripts\/prepare-release-artifact\.mjs/);
-  assert.match(preparer, /process\.argv\[2\] \?\? process\.env\.GITHUB_REF_NAME/);
-  assert.match(preparer, /tag !== expectedTag/);
+  assert.doesNotMatch(workflow, /gh release create/);
 });
 
 test('release requires one exact npm pack artifact', () => {
@@ -20,9 +16,8 @@ test('release requires one exact npm pack artifact', () => {
   assert.match(preparer, /filename !== expectedFilename/);
 });
 
-test('release hands the validated artifact path to GitHub', () => {
-  assert.match(workflow, /steps\.package\.outputs\.artifact/);
-  assert.doesNotMatch(workflow, /\*\.tgz/);
+test('non-publishing release workflow does not upload artifacts', () => {
+  assert.doesNotMatch(workflow, /steps\.package\.outputs\.artifact/);
 });
 
 test('release grants exactly the permissions required to publish a GitHub release', () => {
@@ -40,18 +35,23 @@ test('release grants exactly the permissions required to publish a GitHub releas
       }),
   );
 
-  assert.deepEqual(permissions, {
-    contents: 'write',
-    'id-token': 'write',
-  });
+  assert.deepEqual(permissions, { contents: 'read' });
 });
 
-test('release installs npm 11.5.1 before dependency installation and publishing', () => {
-  const installNpm = workflow.indexOf('npm install --global npm@11.5.1');
-  const installDependencies = workflow.indexOf('run: npm ci');
-  const release = workflow.indexOf('gh release create');
+test('non-publishing release workflow does not install publishing credentials', () => {
+  assert.doesNotMatch(workflow, /npm install --global npm@11\.5\.1/);
+  assert.doesNotMatch(workflow, /registry-url:/);
+});
 
-  assert.ok(installNpm >= 0, 'release must pin a trusted-publishing-compatible npm version');
-  assert.ok(installDependencies > installNpm, 'npm must be upgraded before npm ci');
-  assert.ok(release > installNpm, 'npm must be upgraded before publication');
+import { readFileSync as readConfig } from 'node:fs';
+
+const releaseConfig = JSON.parse(readConfig(new URL('../releasebox.config.json', import.meta.url), 'utf8'));
+
+test('release policy opting out of publication disables the release workflow', () => {
+  assert.equal(releaseConfig.release.publishNpm, false);
+  assert.equal(releaseConfig.release.createGithubRelease, false);
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.doesNotMatch(workflow, /tags:/);
+  assert.doesNotMatch(workflow, /gh release create/);
+  assert.doesNotMatch(workflow, /contents: write|id-token: write/);
 });
