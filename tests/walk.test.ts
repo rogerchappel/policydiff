@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rename, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -110,4 +110,25 @@ test('pairInputs retains supported files while ignoring adjacent unsupported fil
     beforePath: join(before, 'policy.json'),
     afterPath: join(after, 'policy.json'),
   }]);
+});
+
+
+test('pairInputs refuses a nested directory swapped for an external symlink before descent', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'policydiff-walk-'));
+  const before = join(directory, 'before');
+  const after = join(directory, 'after');
+  const external = join(directory, 'external');
+  await Promise.all([mkdir(before), mkdir(after), mkdir(external)]);
+  await Promise.all([
+    mkdir(join(before, 'nested')),
+    mkdir(join(after, 'nested')),
+    writeFile(join(external, 'outside.json'), '{"external":true}\n'),
+    writeFile(join(after, 'nested', 'inside.json'), '{"inside":true}\n'),
+  ]);
+  await rename(join(before, 'nested'), join(before, 'original-nested'));
+  await symlink(external, join(before, 'nested'));
+
+  const result = await pairInputs(before, after);
+  assert.deepEqual(result.map(({ relativePath }) => relativePath), ['nested/inside.json']);
+  assert.ok(result.every(({ beforePath }) => !beforePath?.includes('outside.json')));
 });
